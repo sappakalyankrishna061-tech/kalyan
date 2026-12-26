@@ -2,7 +2,7 @@
 import numpy as np, subprocess
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
-SR=48000; D=33; N=SR*D; rng=np.random.default_rng(3)
+SR=48000; D=34.5; N=int(SR*D); rng=np.random.default_rng(3)
 raw=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','audio/vo_raw.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32)
 def flt(x,f,k,o=2): return sosfilt(butter(o,f,k,fs=SR,output='sos'),x)
 T=lambda d:np.arange(int(d*SR))/SR
@@ -54,7 +54,7 @@ for t in(3.2,5.3): add(send,np.sin(2*np.pi*1046.5*T(.16))*np.hanning(len(T(.16))
 # harmony, D major / B minor, one chord every 2.9 s, landing home at midnight (25.4)
 BAR=2.9; H=[(47,(66,71,74)),(43,(67,71,74)),(50,(66,69,74)),(45,(64,69,73)),(47,(66,71,74)),(43,(67,71,74)),(50,(66,69,74)),(45,(64,69,73)),(38,(66,69,74)),(43,(67,71,74)),(38,(66,69,74))]
 for i,(bn,ch) in enumerate(H):
-    t0=2.2+i*BAR if i<10 else 31.2; lv=min(1,i/7); top=i>=8; d=BAR+.7 if i<10 else 1.8
+    t0=2.2+i*BAR if i<10 else 31.2; lv=min(1,i/7); top=i>=8; d=BAR+.7 if i<10 else 3.3
     for j,m in enumerate(ch):
         if i>=1: add(mu,strings(m-12,d,900+2600*lv),t0,.10+.22*lv,(-.6,0,.6)[j])
         if i>=5: add(mu,strings(m,d,1500+3200*lv,.5),t0,.04+.16*lv,(.6,-.2,-.6)[j])
@@ -72,7 +72,7 @@ for i,t in enumerate(np.arange(22.5,24.9,BAR/8)): add(mu,taiko(),t,.25+.06*i)
 add(fx,riser(2.6),22.5,.42)
 for t in(25.4,28.3): add(mu,taiko(),t,1.3); add(mu,taiko(),t+.18,.5)
 for i,t in enumerate(np.arange(25.4,31.1,BAR/4)): add(mu,taiko(),t,.45 if i%2 else .7)
-add(fx,boom(3.),25.4,1.1); add(fx,boom(2.),29.2,.5); add(fx,boom(2.),31.2,.45)
+add(fx,boom(3.),25.4,1.1); add(fx,boom(2.),29.2,.5); add(fx,boom(2.),31.2,.45); add(fx,whoosh(.7),30.6,.4); add(send,bell(93,2.5),31.0,.14); add(send,bell(98,2.5),31.15,.12)
 cy=T(3.5); cr=flt(rng.standard_normal(len(cy)),4500,'high')*np.exp(-cy*1.5); add(fx,cr,25.4,.28,-.3); add(fx,cr[::-1][-int(1.6*SR):],23.8,.18,.3)
 for i,m in enumerate([86,90,93,98,97,93,90,86,88,91,95,98]): add(send,bell(m),25.4+i*BAR/6,.09,(-.5,.5)[i%2])
 # transitions: long airy whooshes as the light re-forms
@@ -88,6 +88,6 @@ env=np.abs(vo); w=int(.12*SR); env=np.convolve(env,np.ones(w)/w,'same'); duck=1-
 v2=np.repeat(vo[:,None],2,1); v2=v2+wet(v2,.09)
 bed=mu*.52+fx*.6; bed=np.tanh(bed/np.percentile(np.abs(bed),99.3)*.8)
 BG=(.50+.35*np.clip((np.arange(N)/SR-19)/6.4,0,1))[:,None]
-m=np.tanh((bed*duck*BG+v2*.62)*1.15); t=np.arange(N)/SR; m*=np.clip((D-t)/.9,0,1)[:,None]
+m=np.tanh((bed*duck*BG+v2*.62)*1.15); t=np.arange(N)/SR; m*=np.clip((D-t)/1.1,0,1)[:,None]
 wavfile.write('audio/mix.wav',SR,(m/np.abs(m).max()*.95*32767).astype(np.int16))
 r=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9); k=env>.05; print('vo',r(v2[k]*.62),'bed under vo',r((bed*duck*BG)[k]))

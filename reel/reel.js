@@ -11,7 +11,7 @@ const grain=[0,1,2,3].map(()=>{const c=document.createElement('canvas');c.width=
 const img=async s=>{try{const r=await fetch(s);if(!r.ok)return null;const i=new Image();i.src=s;await i.decode();return i}catch{return null}};
 // Official logo files dropped in logos/ replace the typeset names automatically.
 const LG=[];for(const [f,n] of[new URLSearchParams(location.search).has('trinity')?['trinity-health','Trinity Health']:['tru-health','Tru Health'],['corewell-health','Corewell Health'],['henry-ford-health','Henry Ford Health']])LG.push({n,i:await img(`logos/${f}.svg`)||await img(`logos/${f}.png`)});
-const BRAND=await img('logos/sugow-ai.svg')||await img('logos/sugow-ai.png');
+const BRAND=await img('logos/sugow-ai.png');
 const us=await (await fetch('node_modules/us-atlas/states-albers-10m.json')).json();
 const nat=feature(us,us.objects.nation).features[0].geometry;const MS=.95,MX=(W-975*MS)/2,MY=800;
 const natP=new Path2D();for(const pg of nat.type=='Polygon'?[nat.coordinates]:nat.coordinates)for(const ring of pg)ring.forEach(([x,y],i)=>natP[i?'lineTo':'moveTo'](x,y));
@@ -66,11 +66,11 @@ const SC=[
   x.globalAlpha=1;x.fillStyle=[IK,RD,RD][i];x.beginPath();x.moveTo(540,960);x.arc(540,960,400,-1.5708,-1.5708+6.283*clamp(t));x.fill();const k=1+.5*(1-out(t/.35))+t*.05;x.save();x.translate(540,960);x.scale(k,k);if(t<.2)x.filter=`blur(${(1-out(t/.2))*22}px)`;x.font='800 860px IT';x.textAlign='center';x.textBaseline='middle';x.fillStyle=f;x.fillText(n,0,50);x.restore()}})),
 {a:27,cut:1,bg:BK,d(x,t,T){glow(x,540,1100,1000,'rgba(255,60,30,.28)');stars(x,t,50);fire(x,t);furn(x,WH,t);const e=back(t/.6);circ(x,540,1200,350*e,RD);obj(x,'year',9,540,1200,1.0,{t:t,spin:0});confetti(x,t);words(x,T,[[['Happy',27.02,L,130]],[['New',27.42,B,220],['Year.',27.66,B,220]]],540,330,WH);
   if(t<.25){x.globalAlpha=1-t/.25;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.globalAlpha=1}}},
-{a:29.4,bg:RD,d(x,t,T){snow(x,t,WH);furn(x,WH,t);circ(x,540,1060,T<30.72?46*back(t/.5)+10*Math.sin(t*9):56+384*back((T-30.72)/.45),IK);
+{a:29.4,bg:RD,d(x,t,T){snow(x,t,WH);furn(x,WH,t);circ(x,540,930,T<30.72?46*back(t/.5)+10*Math.sin(t*9):56+394*back((T-30.72)/.45),IK);
   words(x,T,[[['From',29.52,L,84],['all',29.84,L,84],['of',30.04,L,84],['us',30.16,L,84],['at',30.64,L,84]]],540,300,WH);
-  const k=T-30.8;if(k>0){if(BRAND){const s=Math.min(720/BRAND.width,300/BRAND.height)*back(k/.5);x.drawImage(BRAND,540-BRAND.width*s/2,1060-BRAND.height*s/2,BRAND.width*s,BRAND.height*s)}else words(x,T,[[['Sugow',30.8,B,190],['AI',31.28,B,190]]],540,905,WH)}
-  words(x,T,[[['28',31.9,600,56],['hospitals.',31.95,600,56],['One',32.2,600,56],['new',32.25,600,56],['year.',32.3,600,56]]],540,1195,WH);
-  ghost(x,'2027',430,1630,WH,T-31.9,1)}}];
+  const k=T-30.8;if(k>0){words(x,T,[[['Sugow',30.8,B,178],['AI',31.28,B,178]]],540,900,WH)}
+  words(x,T,[[['28',31.9,600,56],['hospitals.',31.95,600,56],['One',32.2,600,56],['new',32.25,600,56],['year.',32.3,600,56]]],540,1120,WH);
+  ghost(x,'2027',430,1640,WH,T-31.9,1);const g=T-30.72;if(BRAND&&g>0){const e=back(g/.55),w=440*e,h=w*BRAND.height/BRAND.width;x.drawImage(BRAND,540-w/2,755-h/2,w,h)}}}];
 const A=layer(),ax=A.getContext('2d'),Bv=layer(),bx=Bv.getContext('2d');
 function scene(x,i,T){const s=SC[i],t=T-s.a;x.save();x.filter='none';x.globalAlpha=1;x.fillStyle=s.bg;x.fillRect(0,0,W,H);const z=1+.012*Math.max(0,t);x.translate(540,960);x.scale(z,z);x.translate(-540,-960);s.d(x,t,T);x.restore()}
 const TR=.36; // whip-pan centred on each cut, directions alternate

@@ -2,7 +2,7 @@
 // node render.mjs --stills 1,2.5  -> stills/*.jpg for review
 import {createRequire} from 'module';import http from 'http';import fs from 'fs';import {spawn,execFileSync} from 'child_process';
 const {chromium}=createRequire(import.meta.url)('playwright');
-const FPS=30,DUR=33,ty={js:'text/javascript',json:'application/json',html:'text/html',woff2:'font/woff2',svg:'image/svg+xml',png:'image/png'};
+const FPS=30,DUR=34.5,ty={js:'text/javascript',json:'application/json',html:'text/html',woff2:'font/woff2',svg:'image/svg+xml',png:'image/png'};
 const srv=http.createServer((q,s)=>{const f='.'+decodeURIComponent(q.url.split('?')[0]).replace(/\.\./g,'');fs.readFile(f=='./'?'./index.html':f,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':ty[f.split('.').pop()]||'text/html'});s.end(d)})}).listen(0);
 const port=srv.address().port;
 const open=async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('pageerror',e=>{console.error('PAGE',e.stack);process.exit(1)});p.on('console',m=>m.type()=='error'&&!/404/.test(m.text())&&console.error(m.text()));await p.goto(`http://localhost:${port}/${process.env.TRINITY?"?trinity":""}`);await p.waitForFunction('window.ready',null,{timeout:45000});return[b,p]};
