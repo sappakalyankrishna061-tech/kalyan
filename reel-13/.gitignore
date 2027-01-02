@@ -1,0 +1,7 @@
+node_modules/
+audio/mix.wav
+stills/
+video.mp4
+part*
+render.log
+node_modules
